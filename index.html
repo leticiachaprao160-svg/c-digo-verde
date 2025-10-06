@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CÓDIGO VERDE | Jogos Interativos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-green: #00ff41;
+            --neon-green-dark: #00cc33;
+            --neon-green-light: #66ff88;
+            --matrix-green: #00ff9d;
+            --cyber-black: #0a0a0a;
+            --cyber-dark: #111111;
+            --cyber-gray: #1a1a1a;
+            --cyber-light: #222222;
+            --cyber-white: #e0e0e0;
+            --cyber-purple: #8a2be2;
+            --cyber-blue: #0066ff;
+        }
+
+        body {
+            background: radial-gradient(ellipse at center, #0a1a0a 0%, #000000 100%);
+            color: var(--cyber-white);
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* Efeito Matrix no fundo */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.1;
+            background: linear-gradient(to bottom, var(--cyber-black) 0%, var(--cyber-dark) 100%);
+        }
+
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+        }
+
+        /* Header Cyberpunk */
+        header {
+            background: linear-gradient(135deg, rgba(10,10,10,0.95) 0%, rgba(0,20,0,0.9) 100%);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--neon-green);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0,255,65,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0,255,157,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0,102,255,0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .cyber-border {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--neon-green), 
+                var(--matrix-green), 
+                var(--neon-green), 
+                transparent);
+            animation: border-glow 3s infinite;
+        }
+
+        @keyframes border-glow {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            color: var(--neon-green);
+            filter: drop-shadow(0 0 15px var(--neon-green));
+            animation: pulse-icon 4s infinite;
+        }
+
+        @keyframes pulse-icon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(to right, var(--neon-green), var(--matrix-green), var(--neon-green-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            letter-spacing: 4px;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--neon-green-light);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-weight: 300;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        .tagline {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--cyber-white);
+            margin-top: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+        }
+
+        .tagline::before, .tagline::after {
+            content: '◆';
+            color: var(--neon-green);
+            margin: 0 10px;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 1rem;
+        }
+
+        /* Navegação Cyber */
+        .game-nav {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(20, 20, 20, 0.8);
+            color: var(--cyber-white);
+            border: 1px solid var(--neon-green);
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover::before, .nav-btn.active::before {
+            left: 100%;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(0, 255, 65, 0.1);
+            color: var(--neon-green);
+            box-shadow: 
+                0 0 15px rgba(0, 255, 65, 0.5),
+                inset 0 0 15px rgba(0, 255, 65, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .nav-btn .game-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Área dos jogos */
+        .games-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 1100px) {
+            .games-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-section {
+            background: linear-gradient(145deg, rgba(15,15,15,0.9), rgba(25,25,25,0.9));
+            border: 1px solid var(--neon-green);
+            border-radius: 5px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(0, 255, 65, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(135deg, rgba(0,255,65,0.05) 0%, transparent 50%),
+                linear-gradient(225deg, rgba(0,255,157,0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .game-section:hover {
+            transform: translateY(-10px);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.8),
+                0 0 40px rgba(0, 255, 65, 0.2);
+        }
+
+        .game-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.2rem;
+            color: var(--neon-green);
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            position: relative;
+        }
+
+        .game-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 25%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+        }
+
+        .game-icon {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 8px var(--neon-green));
+        }
+
+        /* Estilos do Jogo da Velha Cyber */
+        .tic-tac-toe-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .players-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 1.5rem;
+        }
+
+        .player {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 20px;
+            border: 1px solid var(--cyber-light);
+            border-radius: 5px;
+            background: rgba(30, 30, 30, 0.7);
+            min-width: 120px;
+        }
+
+        .player.active {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+            background: rgba(0, 30, 0, 0.5);
+        }
+
+        .player-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .player-x .player-name {
+            color: var(--neon-green);
+        }
+
+        .player-o .player-name {
+            color: var(--matrix-green);
+        }
+
+        .player-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .tic-tac-toe-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 12px;
+            margin: 0 auto;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background-color: rgba(10, 10, 10, 0.8);
+            border: 2px solid var(--cyber-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .cell:hover::before {
+            left: 100%;
+        }
+
+        .cell:hover {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+            transform: scale(1.05);
+        }
+
+        .cell.x {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .cell.o {
+            color: var(--matrix-green);
+            text-shadow: 0 0 10px var(--matrix-green);
+        }
+
+        .game-info {
+            text-align: center;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .status {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            padding: 15px;
+            background: rgba(20, 20, 20, 0.7);
+            border-radius: 5px;
+            border: 1px solid var(--cyber-light);
+            color: var(--cyber-white);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .status.win {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 65, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(0, 255, 65, 0.6); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, var(--cyber-dark), var(--cyber-gray));
+            color: var(--cyber-white);
+            border: 1px solid var(--neon-green);
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .game-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+            color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+            transform: translateY(-3px);
+        }
+
+        /* Estilos do Jogo de Corrida Cyber */
+        .race-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .race-game {
+            position: relative;
+            height: 450px;
+            width: 100%;
+            background: 
+                radial-gradient(ellipse at center, rgba(10,30,10,0.9) 0%, rgba(5,15,5,0.9) 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,30,0,0.2) 2px, rgba(0,30,0,0.2) 4px);
+            border: 1px solid var(--neon-green);
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .cyber-road {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: 
+                linear-gradient(to bottom, var(--cyber-gray) 0%, var(--cyber-dark) 100%);
+            border-top: 2px solid var(--neon-green);
+        }
+
+        .road-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(
+                to right,
+                var(--neon-green) 0%,
+                var(--neon-green) 20%,
+                transparent 20%,
+                transparent 40%
+            );
+            animation: road-move 1.5s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes road-move {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-40px);
+            }
+        }
+
+        .player-character {
+            position: absolute;
+            bottom: 130px;
+            left: 80px;
+            width: 60px;
+            height: 90px;
+            background: linear-gradient(to bottom, #111, #000);
+            border-radius: 10px 10px 5px 5px;
+            z-index: 10;
+            transition: left 0.1s, bottom 0.1s;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.7),
+                0 0 10px rgba(0, 255, 65, 0.3);
+            border: 1px solid var(--cyber-light);
+        }
+
+        .player-character::before {
+            content: '';
+            position: absolute;
+            top: -25px;
+            left: 5px;
+            width: 50px;
+            height: 30px;
+            background: linear-gradient(to bottom, #222, #111);
+            border-radius: 50% 50% 0 0;
+            border: 1px solid var(--cyber-light);
+            border-bottom: none;
+        }
+
+        .player-character::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 5px;
+            width: 50px;
+            height: 20px;
+            background: #000;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .player-character .cyber-eye {
+            position: absolute;
+            top: -15px;
+            width: 10px;
+            height: 10px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: eye-glow 2s infinite;
+        }
+
+        @keyframes eye-glow {
+            0%, 100% { opacity: 0.7; box-shadow: 0 0 10px var(--neon-green); }
+            50% { opacity: 1; box-shadow: 0 0 15px var(--neon-green), 0 0 20px var(--neon-green); }
+        }
+
+        .player-character .cyber-eye.left {
+            left: 15px;
+        }
+
+        .player-character .cyber-eye.right {
+            right: 15px;
+        }
+
+        .cyber-mud {
+            position: absolute;
+            width: 80px;
+            height: 30px;
+            background: linear-gradient(to bottom, var(--neon-green), var(--neon-green-dark));
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.7),
+                0 0 15px rgba(0, 255, 65, 0.5);
+            opacity: 0.9;
+        }
+
+        .race-controls {
+            margin-top: 2rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        .control-info {
+            margin-bottom: 1.5rem;
+            color: var(--neon-green-light);
+            font-size: 1.2rem;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .race-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .score-container {
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(20, 20, 20, 0.7);
+            border-radius: 5px;
+            border: 1px solid var(--neon-green);
+            display: inline-block;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+        }
+
+        .score {
+            font-size: 1.5rem;
+            color: var(--neon-green);
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .high-score {
+            font-size: 1rem;
+            color: var(--matrix-green);
+            margin-top: 5px;
+        }
+
+        /* Footer Cyber */
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            margin-top: 4rem;
+            background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(0,20,0,0.9) 100%);
+            border-top: 1px solid var(--neon-green);
+            color: var(--neon-green-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 30% 10%, rgba(0,255,65,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(0,255,157,0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 2rem;
+        }
+
+        .social-link {
+            color: var(--neon-green);
+            font-size: 1.8rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .social-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-green);
+            transition: width 0.3s;
+        }
+
+        .social-link:hover {
+            color: var(--matrix-green);
+            transform: translateY(-5px);
+        }
+
+        .social-link:hover::after {
+            width: 100%;
+        }
+
+        /* Efeitos de vitória */
+        .winning-cell {
+            animation: cell-win 1.5s infinite;
+        }
+
+        @keyframes cell-win {
+            0%, 100% { 
+                background-color: rgba(0, 255, 65, 0.1); 
+                box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            }
+            50% { 
+                background-color: rgba(0, 255, 65, 0.3); 
+                box-shadow: 0 0 30px rgba(0, 255, 65, 0.8);
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.8rem;
+            }
+            
+            .game-nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .game-section {
+                padding: 1.5rem;
+            }
+            
+            .tic-tac-toe-board {
+                max-width: 300px;
+            }
+            
+            .cell {
+                font-size: 2.8rem;
+            }
+            
+            .players-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .player {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efeito Matrix no fundo -->
+    <div class="matrix-bg"></div>
+    <canvas class="matrix-rain" id="matrixRain"></canvas>
+
+    <header>
+        <div class="logo-container">
+            <i class="fas fa-brain logo-icon"></i>
+            <h1>CÓDIGO VERDE</h1>
+            <p class="subtitle">Desafie seus limites em uma experiência gaming cybernética</p>
+            <div class="tagline">NO FAKE SH*T - IT'S ALL IN YOUR HEAD</div>
+        </div>
+        <div class="cyber-border"></div>
+    </header>
+
+    <div class="container">
+        <div class="game-nav">
+            <button class="nav-btn active" id="navTicTacToe">
+                <i class="fas fa-times game-icon"></i>
+                Jogo da Velha Cyber
+            </button>
+            <button class="nav-btn" id="navRace">
+                <i class="fas fa-running game-icon"></i>
+                Corrida Matrix
+            </button>
+        </div>
+
+        <div class="games-container">
+            <!-- Jogo da Velha -->
+            <section class="game-section" id="ticTacToeSection">
+                <h2 class="game-title">
+                    <i class="fas fa-chess-board"></i>
+                    JOGO DA VELHA CYBER
+                </h2>
+                <div class="tic-tac-toe-container">
+                    <div class="players-info">
+                        <div class="player player-x active">
+                            <div class="player-name">JOGADOR X</div>
+                            <div class="player-score" id="playerXScore">0</div>
+                        </div>
+                        <div class="player player-o">
+                            <div class="player-name">JOGADOR O</div>
+                            <div class="player-score" id="playerOScore">0</div>
+                        </div>
+                    </div>
+                    <div class="tic-tac-toe-board" id="ticTacToeBoard">
+                        <!-- Células serão geradas via JavaScript -->
+                    </div>
+                    <div class="game-info">
+                        <div class="status" id="status">Vez do jogador: <span style="color: var(--neon-green)">X</span></div>
+                        <div class="controls">
+                            <button class="game-btn" id="resetTicTacToe">
+                                <i class="fas fa-redo"></i>
+                                Reiniciar Partida
+                            </button>
+                            <button class="game-btn" id="resetScores">
+                                <i class="fas fa-trash"></i>
+                                Zerar Placar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Jogo de Corrida -->
+            <section class="game-section" id="raceSection">
+                <h2 class="game-title">
+                    <i class="fas fa-running"></i>
+                    CORRIDA MATRIX
+                </h2>
+                <div class="race-container">
+                    <div class="race-game" id="raceGame">
+                        <div class="cyber-road">
+                            <div class="road-line"></div>
+                        </div>
+                        <div class="player-character" id="playerCharacter">
+                            <div class="cyber-eye left"></div>
+                            <div class="cyber-eye right"></div>
+                        </div>
+                        <!-- A lama será gerada via JavaScript -->
+                    </div>
+                    <div class="race-controls">
+                        <div class="control-info">USE AS SETAS PARA MOVER O PERSONAGEM</div>
+                        <div class="race-buttons">
+                            <button class="game-btn" id="startRace">
+                                <i class="fas fa-play"></i>
+                                Iniciar Corrida
+                            </button>
+                            <button class="game-btn" id="pauseRace">
+                                <i class="fas fa-pause"></i>
+                                Pausar
+                            </button>
+                            <button class="game-btn" id="resetRace">
+                                <i class="fas fa-undo"></i>
+                                Reiniciar
+                            </button>
+                        </div>
+                        <div class="score-container">
+                            <div class="score" id="score">PONTUAÇÃO: 0</div>
+                            <div class="high-score" id="highScore">RECORDE: 0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">CÓDIGO VERDE</div>
+            <p>OPEN YOUR SENSES - FEEL THE MATRIX</p>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ========== EFEITO MATRIX NO FUNDO ==========
+        const canvas = document.getElementById('matrixRain');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~";
+        const charArray = chars.split("");
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.floor(Math.random() * canvas.height / fontSize);
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 10, 0, 0.04)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#00ff41";
+            ctx.font = `${fontSize}px monospace`;
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = charArray[Math.floor(Math.random() * charArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        // ========== NAVEGAÇÃO ENTRE JOGOS ==========
+        const navTicTacToe = document.getElementById('navTicTacToe');
+        const navRace = document.getElementById('navRace');
+        const ticTacToeSection = document.getElementById('ticTacToeSection');
+        const raceSection = document.getElementById('raceSection');
+
+        navTicTacToe.addEventListener('click', () => {
+            navTicTacToe.classList.add('active');
+            navRace.classList.remove('active');
+            ticTacToeSection.style.display = 'block';
+            raceSection.style.display = 'none';
+        });
+
+        navRace.addEventListener('click', () => {
+            navRace.classList.add('active');
+            navTicTacToe.classList.remove('active');
+            raceSection.style.display = 'block';
+            ticTacToeSection.style.display = 'none';
+        });
+
+        // Inicialmente mostrar apenas o Jogo da Velha
+        raceSection.style.display = 'none';
+
+        // ========== JOGO DA VELHA ==========
+        const ticTacToeBoard = document.getElementById('ticTacToeBoard');
+        const statusDisplay = document.getElementById('status');
+        const resetTicTacToeBtn = document.getElementById('resetTicTacToe');
+        const resetScoresBtn = document.getElementById('resetScores');
+        const playerXScoreDisplay = document.getElementById('playerXScore');
+        const playerOScoreDisplay = document.getElementById('playerOScore');
+        const playerXElement = document.querySelector('.player-x');
+        const playerOElement = document.querySelector('.player-o');
+        
+        let gameActive = true;
+        let currentPlayer = "X";
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let playerXScore = 0;
+        let playerOScore = 0;
+        
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // linhas
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // colunas
+            [0, 4, 8], [2, 4, 6]             // diagonais
+        ];
+        
+        // Mensagens do jogo
+        const winningMessage = () => `Jogador <span style="color: var(--neon-green)">${currentPlayer}</span> venceu!`;
+        const drawMessage = () => `Empate!`;
+        const currentPlayerTurn = () => `Vez do jogador: <span style="color: ${currentPlayer === 'X' ? 'var(--neon-green)' : 'var(--matrix-green)'}">${currentPlayer}</span>`;
+        
+        // Inicializar o tabuleiro
+        function initializeTicTacToe() {
+            ticTacToeBoard.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.setAttribute('data-cell-index', i);
+                cell.addEventListener('click', handleCellClick);
+                ticTacToeBoard.appendChild(cell);
+            }
+            
+            statusDisplay.innerHTML = currentPlayerTurn();
+            statusDisplay.classList.remove('win');
+            gameActive = true;
+            currentPlayer = "X";
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            
+            // Atualizar jogador ativo
+            playerXElement.classList.add('active');
+            playerOElement.classList.remove('active');
+            
+            // Remover células vencedoras
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.classList.remove('winning-cell');
+            });
+        }
+        
+        // Manipular clique na célula
+        function handleCellClick(clickedCellEvent) {
+            const clickedCell = clickedCellEvent.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-cell-index'));
+            
+            if (gameState[clickedCellIndex] !== "" || !gameActive) {
+                return;
+            }
+            
+            gameState[clickedCellIndex] = currentPlayer;
+            clickedCell.innerHTML = currentPlayer;
+            clickedCell.classList.add(currentPlayer.toLowerCase());
+            
+            checkResult();
+        }
+        
+        // Verificar resultado do jogo
+        function checkResult() {
+            let roundWon = false;
+            let winningCombo = [];
+            
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (gameState[a] === "" || gameState[b] === "" || gameState[c] === "") {
+                    continue;
+                }
+                if (gameState[a] === gameState[b] && gameState[b] === gameState[c]) {
+                    roundWon = true;
+                    winningCombo = [a, b, c];
+                    break;
+                }
+            }
+            
+            if (roundWon) {
+                statusDisplay.innerHTML = winningMessage();
+                statusDisplay.classList.add('win');
+                gameActive = false;
+                
+                // Atualizar placar
+                if (currentPlayer === 'X') {
+                    playerXScore++;
+                    playerXScoreDisplay.textContent = playerXScore;
+                } else {
+                    playerOScore++;
+                    playerOScoreDisplay.textContent = playerOScore;
+                }
+                
+                // Destacar células vencedoras
+                winningCombo.forEach(index => {
+                    document.querySelector(`.cell[data-cell-index="${index}"]`).classList.add('winning-cell');
+                });
+                
+                return;
+            }
+            
+            const roundDraw = !gameState.includes("");
+            if (roundDraw) {
+                statusDisplay.innerHTML = drawMessage();
+                gameActive = false;
+                return;
+            }
+            
+            // Alternar jogador
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            statusDisplay.innerHTML = currentPlayerTurn();
+            
+            // Atualizar jogador ativo visual
+            if (currentPlayer === 'X') {
+                playerXElement.classList.add('active');
+                playerOElement.classList.remove('active');
+            } else {
+                playerOElement.classList.add('active');
+                playerXElement.classList.remove('active');
+            }
+        }
+        
+        // Zerar placar
+        function resetScores() {
+            playerXScore = 0;
+            playerOScore = 0;
+            playerXScoreDisplay.textContent = '0';
+            playerOScoreDisplay.textContent = '0';
+        }
+        
+        // ========== JOGO DE CORRIDA ==========
+        const raceGame = document.getElementById('raceGame');
+        const playerCharacter = document.getElementById('playerCharacter');
+        const startRaceBtn = document.getElementById('startRace');
+        const pauseRaceBtn = document.getElementById('pauseRace');
+        const resetRaceBtn = document.getElementById('resetRace');
+        const scoreDisplay = document.getElementById('score');
+        const highScoreDisplay = document.getElementById('highScore');
+        
+        let gameRunning = false;
+        let gamePaused = false;
+        let score = 0;
+        let highScore = 0;
+        let mudInterval;
+        let moveSpeed = 8;
+        let mudSpeed = 5;
+        
+        // Inicializar o jogo de corrida
+        function initializeRaceGame() {
+            // Remover lama existente
+            const existingMud = document.querySelectorAll('.cyber-mud');
+            existingMud.forEach(mud => mud.remove());
+            
+            // Resetar posição do jogador
+            playerCharacter.style.bottom = '130px';
+            playerCharacter.style.left = '80px';
+            
+            // Resetar pontuação
+            score = 0;
+            scoreDisplay.textContent = `PONTUAÇÃO: ${score}`;
+            
+            gameRunning = false;
+            gamePaused = false;
+            mudSpeed = 5;
+        }
+        
+        // Iniciar o jogo
+        function startRaceGame() {
+            if (gameRunning) return;
+            
+            gameRunning = true;
+            gamePaused = false;
+            score = 0;
+            scoreDisplay.textContent = `PONTUAÇÃO: ${score}`;
+            mudSpeed = 5;
+            
+            // Criar lama em intervalos regulares
+            mudInterval = setInterval(createMud, 700);
+            
+            // Mover a lama
+            moveMud();
+        }
+        
+        // Pausar o jogo
+        function pauseRaceGame() {
+            if (!gameRunning) return;
+            
+            gamePaused = !gamePaused;
+            if (gamePaused) {
+                clearInterval(mudInterval);
+                pauseRaceBtn.innerHTML = '<i class="fas fa-play"></i> Continuar';
+            } else {
+                mudInterval = setInterval(createMud, 700);
+                pauseRaceBtn.innerHTML = '<i class="fas fa-pause"></i> Pausar';
+                moveMud();
+            }
+        }
+        
+        // Criar lama
+        function createMud() {
+            if (!gameRunning || gamePaused) return;
+            
+            const mud = document.createElement('div');
+            mud.classList.add('cyber-mud');
+            
+            // Posição aleatória no topo
+            const leftPosition = Math.random() * (raceGame.offsetWidth - 80);
+            mud.style.left = `${leftPosition}px`;
+            mud.style.top = '0px';
+            
+            raceGame.appendChild(mud);
+        }
+        
+        // Mover a lama
+        function moveMud() {
+            if (!gameRunning || gamePaused) return;
+            
+            const muds = document.querySelectorAll('.cyber-mud');
+            const playerRect = playerCharacter.getBoundingClientRect();
+            
+            muds.forEach(mud => {
+                const mudTop = parseInt(mud.style.top) || 0;
+                mud.style.top = `${mudTop + mudSpeed}px`;
+                
+                // Verificar colisão
+                const mudRect = mud.getBoundingClientRect();
+                if (
+                    mudRect.bottom >= playerRect.top &&
+                    mudRect.top <= playerRect.bottom &&
+                    mudRect.right >= playerRect.left &&
+                    mudRect.left <= playerRect.right
+                ) {
+                    // Colisão detectada - fim de jogo
+                    gameOver();
+                    return;
+                }
+                
+                // Remover lama que saiu da tela
+                if (mudTop > raceGame.offsetHeight) {
+                    mud.remove();
+                    score++;
+                    scoreDisplay.textContent = `PONTUAÇÃO: ${score}`;
+                    
+                    // Atualizar recorde
+                    if (score > highScore) {
+                        highScore = score;
+                        highScoreDisplay.textContent = `RECORDE: ${highScore}`;
+                    }
+                    
+                    // Aumentar dificuldade
+                    if (score % 7 === 0) {
+                        mudSpeed += 0.7;
+                    }
+                }
+            });
+            
+            if (gameRunning && !gamePaused) {
+                requestAnimationFrame(moveMud);
+            }
+        }
+        
+        // Fim de jogo
+        function gameOver() {
+            gameRunning = false;
+            gamePaused = false;
+            clearInterval(mudInterval);
+            
+            // Efeito visual de game over
+            raceGame.style.boxShadow = 'inset 0 0 50px rgba(255, 0, 0, 0.5)';
+            setTimeout(() => {
+                raceGame.style.boxShadow = 'inset 0 0 30px rgba(0, 0, 0, 0.8)';
+                alert(`FIM DE JOGO! Sua pontuação: ${score}`);
+            }, 300);
+            
+            initializeRaceGame();
+        }
+        
+        // Controles do jogador
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning || gamePaused) return;
+            
+            const playerLeft = parseInt(playerCharacter.style.left);
+            const playerBottom = parseInt(playerCharacter.style.bottom);
+            const raceGameWidth = raceGame.offsetWidth;
+            const raceGameHeight = raceGame.offsetHeight;
+            
+            switch(e.key) {
+                case 'ArrowLeft':
+                    if (playerLeft > 10) {
+                        playerCharacter.style.left = `${playerLeft - moveSpeed}px`;
+                    }
+                    break;
+                case 'ArrowRight':
+                    if (playerLeft < raceGameWidth - 70) {
+                        playerCharacter.style.left = `${playerLeft + moveSpeed}px`;
+                    }
+                    break;
+                case 'ArrowUp':
+                    if (playerBottom < raceGameHeight - 180) {
+                        playerCharacter.style.bottom = `${playerBottom + moveSpeed}px`;
+                    }
+                    break;
+                case 'ArrowDown':
+                    if (playerBottom > 130) {
+                        playerCharacter.style.bottom = `${playerBottom - moveSpeed}px`;
+                    }
+                    break;
+            }
+        });
+        
+        // ========== INICIALIZAÇÃO ==========
+        window.onload = function() {
+            // Inicializar jogos
+            initializeTicTacToe();
+            initializeRaceGame();
+            
+            // Event listeners
+            resetTicTacToeBtn.addEventListener('click', initializeTicTacToe);
+            resetScoresBtn.addEventListener('click', resetScores);
+            startRaceBtn.addEventListener('click', startRaceGame);
+            pauseRaceBtn.addEventListener('click', pauseRaceGame);
+            resetRaceBtn.addEventListener('click', initializeRaceGame);
+        };
+    </script>
+</body>
+</html>
